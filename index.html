@@ -10,10 +10,10 @@
     />
     <title>Dénivelé — Running routes in France</title>
     <link rel="stylesheet" href="map.css" />
-    <link rel="stylesheet" href="ui.css?v=b210bbc65384" />
+    <link rel="stylesheet" href="ui.css?v=5ffa79604a31" />
     <script src="map.js"></script>
   </head>
-  <body>
+  <body data-view="plan">
     <main id="map"></main>
     <div id="pinBar" hidden>
       <span id="pinMessage" role="status"></span
@@ -33,182 +33,221 @@
           stroke-linejoin="round"
         >
           <path d="M2 28 17 4l5 8-10 16M19 28l10-16 9 16" /></svg
-        ><strong>Dénivelé</strong><button id="library">My runs</button
+        ><strong>Dénivelé</strong
         ><button id="info" aria-label="About the data">ⓘ</button>
       </header>
-      <button
-        id="editTargets"
-        hidden
-        aria-controls="form"
-        aria-expanded="false"
-      >
-        <span><b id="searchPlace"></b><span id="searchGoal"></span></span
-        ><span id="editText">Edit run</span>
-      </button>
-      <div id="shortcuts" hidden>
-        <button id="editRules">Adjust route</button
-        ><button id="editRace">Train for a race</button>
+      <nav id="primaryNav" aria-label="Main navigation">
+        <button data-view="plan" aria-current="page">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M3 21h18" /></svg
+          >Plan
+        </button>
+        <button data-view="routes">
+          <svg viewBox="0 0 24 24">
+            <circle cx="6" cy="5" r="2.5" />
+            <circle cx="18" cy="19" r="2.5" />
+            <path d="M9 5h8a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 1 0 0 7h8" /></svg
+          >Routes
+        </button>
+        <button data-view="train">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 19l7-14 5 10 3-6 5 10H2zM6 11l3 2 3-2" /></svg
+          >Train
+        </button>
+        <button data-view="runs">
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1zM9 8h6M9 11h4"
+            /></svg
+          >My runs
+        </button>
+      </nav>
+      <div id="hub" hidden></div>
+      <div id="emptyRoutes" class="viewIntro" hidden>
+        <h2>Find your first loop</h2>
+        <p>Choose a start and training target to compare routes here.</p>
+        <button id="emptyPlan">Plan a run</button
+        ><button id="emptySaved">Saved routes</button>
       </div>
-      <form id="form">
-        <label for="address">Starting point</label>
-        <div class="field">
-          <svg
-            width="21"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z" />
-            <circle cx="12" cy="10" r="3" /></svg
-          ><input
-            id="address"
-            required
-            autocomplete="off"
-            value="Place Gambetta, Paris 20e"
-          /><button
-            type="button"
-            id="pin"
-            title="Pick start on map"
-            aria-label="Pick start on map"
-          >
-            ⌖
-          </button>
-          <div id="options"></div>
+      <div id="planner">
+        <button
+          id="editTargets"
+          hidden
+          aria-controls="form"
+          aria-expanded="false"
+        >
+          <span><b id="searchPlace"></b><span id="searchGoal"></span></span
+          ><span id="editText">Edit run</span>
+        </button>
+        <div id="shortcuts" hidden>
+          <button id="editRules">Adjust route</button
+          ><button id="editRace">Train for a race</button>
         </div>
-        <div class="pair">
-          <label
-            >Distance
-            <div class="field">
-              <input
-                type="number"
-                id="km"
-                min="2"
-                max="60"
-                step="0.1"
-                required
-                value="12"
-              />km
-            </div></label
-          ><label
-            >Elevation gain
-            <div class="field">
-              <input
-                type="number"
-                id="gain"
-                min="0"
-                max="3000"
-                required
-                value="180"
-              />m D+
-            </div></label
-          >
-        </div>
-        <div id="scaledGain" role="status"></div>
-        <div id="racePanel"></div>
-        <label for="mode">Training mode</label>
-        <select id="mode">
-          <option value="target">Match my targets</option>
-          <option value="natural">Natural loop · no added laps</option>
-          <option value="hunt">Elevation hunting · maximize climb</option>
-          <option value="intervals">Hill intervals</option>
-        </select>
-        <label id="lapField" hidden
-          >Uphill repetitions
-          <input
-            id="intervals"
-            required
-            type="number"
-            value="4"
-            min="2"
-            max="12"
-            step="1"
-        /></label>
-        <label>Preferred surface</label>
-        <div id="surfaces">
-          <button type="button" data-value="any" class="active">Any</button
-          ><button type="button" data-value="road">Road</button
-          ><button type="button" data-value="path">Paved path</button
-          ><button type="button" data-value="trail">Trail</button>
-        </div>
-        <div id="routeRules">
-          <label class="repeat"
-            ><input id="avoidStairs" type="checkbox" />Avoid mapped
-            stairs</label
-          >
-          <label class="repeat" id="repLabel"
-            ><input type="checkbox" id="repeats" checked />Allow hill
-            repeats</label
-          >
-          <label id="capField"
-            >Maximum extra laps<select id="lapCap">
-              <option value="">Automatic</option>
-            </select></label
-          >
-          <div id="pinActions">
-            <button type="button" id="waypointsBtn">+ Waypoint</button
-            ><button type="button" id="avoidPointsBtn">Avoid section</button>
+        <form id="form">
+          <label for="address">Starting point</label>
+          <div class="field">
+            <svg
+              width="21"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" /></svg
+            ><input
+              id="address"
+              required
+              autocomplete="off"
+              value="Place Gambetta, Paris 20e"
+            /><button
+              type="button"
+              id="pin"
+              title="Pick start on map"
+              aria-label="Pick start on map"
+            >
+              ⌖
+            </button>
+            <div id="options"></div>
           </div>
-          <p>
-            Pass within 60 m of each waypoint. Stay 20 m clear of each avoid
-            pin. Up to three of each.
-          </p>
-          <div id="pinList"></div>
-        </div>
-        <div id="parisPrefs">
-          <label class="repeat"
-            ><input id="preferParks" type="checkbox" />Prefer parks and
-            woods</label
-          >
-          <label class="repeat"
-            ><input id="avoidBusyRoads" type="checkbox" />Avoid major
-            roads</label
-          >
-        </div>
-        <div id="coverage" hidden>
-          IGN walking routes · Paving unverified. Park and major-road filters
-          need detailed local coverage.
-        </div>
-        <button id="go">Find loops</button>
-        <div id="pending" role="status" hidden>
-          Run the search again to apply your changes.
-        </div>
-      </form>
-      <details id="coach">
-        <summary>Describe a run instead</summary>
-        <label for="brief">English or French</label>
-        <div class="prompt">
-          <textarea
-            id="brief"
-            rows="2"
-            maxlength="450"
-            placeholder="12 km from Belleville, Paris, 180 m D+, paved paths, no repeats"
-          ></textarea
-          ><button id="ask">Plan</button>
-        </div>
-        <div id="feedback" role="status"></div>
-        <button hidden id="enable">Enable on-device AI</button>
-      </details>
-      <section>
+          <div class="pair">
+            <label
+              >Distance
+              <div class="field">
+                <input
+                  type="number"
+                  id="km"
+                  min="2"
+                  max="60"
+                  step="0.1"
+                  required
+                  value="12"
+                />km
+              </div></label
+            ><label
+              >Elevation gain
+              <div class="field">
+                <input
+                  type="number"
+                  id="gain"
+                  min="0"
+                  max="3000"
+                  required
+                  value="180"
+                />m D+
+              </div></label
+            >
+          </div>
+          <div id="scaledGain" role="status"></div>
+          <div id="racePanel"></div>
+          <label for="mode">Training mode</label>
+          <select id="mode">
+            <option value="target">Match my targets</option>
+            <option value="natural">Natural loop · no added laps</option>
+            <option value="hunt">Elevation hunting · maximize climb</option>
+            <option value="intervals">Hill intervals</option>
+          </select>
+          <label id="lapField" hidden
+            >Uphill repetitions
+            <input
+              id="intervals"
+              required
+              type="number"
+              value="4"
+              min="2"
+              max="12"
+              step="1"
+          /></label>
+          <label>Preferred surface</label>
+          <div id="surfaces">
+            <button type="button" data-value="any" class="active">Any</button
+            ><button type="button" data-value="road">Road</button
+            ><button type="button" data-value="path">Paved path</button
+            ><button type="button" data-value="trail">Trail</button>
+          </div>
+          <details id="preferences">
+            <summary>Route preferences <span id="prefCount"></span></summary>
+            <div id="routeRules">
+              <label class="repeat"
+                ><input id="avoidStairs" type="checkbox" />Avoid mapped
+                stairs</label
+              >
+              <label class="repeat" id="repLabel"
+                ><input type="checkbox" id="repeats" checked />Allow hill
+                repeats</label
+              >
+              <label id="capField"
+                >Maximum extra laps<select id="lapCap">
+                  <option value="">Automatic</option>
+                </select></label
+              >
+              <div id="pinActions">
+                <button type="button" id="waypointsBtn">+ Waypoint</button
+                ><button type="button" id="avoidPointsBtn">
+                  Avoid section
+                </button>
+              </div>
+              <p>
+                Pass within 60 m of each waypoint. Stay 20 m clear of each avoid
+                pin. Up to three of each.
+              </p>
+              <div id="pinList"></div>
+            </div>
+            <div id="parisPrefs">
+              <label class="repeat"
+                ><input id="preferParks" type="checkbox" />Prefer parks and
+                woods</label
+              >
+              <label class="repeat"
+                ><input id="avoidBusyRoads" type="checkbox" />Avoid major
+                roads</label
+              >
+            </div>
+          </details>
+          <div id="coverage" hidden>
+            IGN walking routes · Paving unverified. Park and major-road filters
+            need detailed local coverage.
+          </div>
+          <button id="go">Find loops</button>
+          <div id="pending" role="status" hidden>
+            Run the search again to apply your changes.
+          </div>
+        </form>
+        <details id="coach">
+          <summary>Describe a run instead</summary>
+          <label for="brief">English or French</label>
+          <div class="prompt">
+            <textarea
+              id="brief"
+              rows="2"
+              maxlength="450"
+              placeholder="12 km from Belleville, Paris, 180 m D+, paved paths, no repeats"
+            ></textarea
+            ><button id="ask">Plan</button>
+          </div>
+          <div id="feedback" role="status"></div>
+          <button hidden id="enable">Enable on-device AI</button>
+        </details>
         <button id="cancel" hidden>Cancel search</button>
-        <div class="heading">
-          Route options <span id="count"></span
-          ><button id="compare" hidden>Compare</button>
-        </div>
-        <div id="cards"></div>
-        <nav class="routePager" aria-label="Route sets" hidden>
-          <button type="button" class="earlier" aria-label="Previous routes">
-            ← Back
-          </button>
-          <span aria-live="polite"></span>
-          <button type="button" class="more">Show more routes →</button>
-        </nav>
-        <button id="noLaps" hidden>Search again without extra laps</button>
-        <div id="status" role="status">
-          Set your distance and climb, then find loops.
-        </div>
-      </section>
+        <div id="status" role="status"></div>
+        <section id="resultsList" hidden>
+          <div class="heading">
+            Route options <span id="count"></span
+            ><button id="compare" hidden>Compare</button>
+          </div>
+          <div id="cards"></div>
+          <nav class="routePager" aria-label="Route sets" hidden>
+            <button type="button" class="earlier" aria-label="Previous routes">
+              ← Back
+            </button>
+            <span aria-live="polite"></span>
+            <button type="button" class="more">Show more routes →</button>
+          </nav>
+          <button id="noLaps" hidden>Search again without extra laps</button>
+        </section>
+      </div>
     </aside>
+    <button id="library" hidden>Saved routes</button>
     <div id="tools">
       <button id="dim">3D</button
       ><button id="fit" title="Fit route" aria-label="Fit route">⛶</button
@@ -230,13 +269,16 @@
         <b id="summary"></b><button id="play">▶　3D preview</button>
       </div>
       <div id="actions">
-        <button id="explore" title="Explore the loops in full screen">
-          ◎ Run view · POV
-        </button>
         <button id="gpx">↓ GPX</button><button id="saveRoute">☆ Save</button
-        ><button id="share">Share</button
-        ><button id="compareMobile">Compare</button
-        ><button id="training">Climbs &amp; Garmin</button>
+        ><button id="compareMobile">Compare</button>
+        <button id="extras" aria-expanded="false" aria-controls="extraActions">
+          More ···
+        </button>
+      </div>
+      <div id="extraActions" hidden>
+        <button id="explore">Run view</button><button id="share">Share</button>
+        <button id="training">Climbs &amp; Garmin</button
+        ><button id="reviewRun">Review run</button>
       </div>
       <div id="insights">
         <button id="mobileRules">Adjust route</button
@@ -339,14 +381,15 @@
         stairs. Check crossings, park hours and access before running.
       </p>
       <p>
-        Searches go to IGN. Paris, Meudon, Saint-Cloud, Montmorency and
-        Fontainebleau use local routing. Elsewhere IGN receives route
-        coordinates and terrain requests. Race GPX files are analysed in your
-        browser. Outside detailed coverage, waypoint coordinates are sent to IGN
-        for routing. Road and path categories outside detailed coverage describe
-        mapped way types. Actual paving may vary. Map tiles come from
-        OpenFreeMap. Run view also requests IGN aerial tiles for the viewed
-        area. Buildings and elevation are approximate.
+        Optional usage counters and post-run notes stay in this browser. You can
+        clear them under My runs. Searches go to IGN. Paris, Meudon,
+        Saint-Cloud, Montmorency and Fontainebleau use local routing. Elsewhere
+        IGN receives route coordinates and terrain requests. Race GPX files are
+        analysed in your browser. Outside detailed coverage, waypoint
+        coordinates are sent to IGN for routing. Road and path categories
+        outside detailed coverage describe mapped way types. Actual paving may
+        vary. Map tiles come from OpenFreeMap. Run view also requests IGN aerial
+        tiles for the viewed area. Buildings and elevation are approximate.
       </p>
       <p>
         Network ©
@@ -364,11 +407,11 @@
         Géoplateforme<br />Map © OpenFreeMap · OpenMapTiles
       </p>
     </dialog>
-    <dialog id="sheet">
+    <dialog id="sheet" aria-labelledby="sheetTitle">
       <button id="dismiss" aria-label="Close">×</button>
       <h2 id="sheetTitle"></h2>
       <div id="content"></div>
     </dialog>
-    <script type="module" src="app.js?v=678eea46359c"></script>
+    <script type="module" src="app.js?v=0cccdf232244"></script>
   </body>
 </html>
