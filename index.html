@@ -10,11 +10,16 @@
     />
     <title>Dénivelé — Running routes in France</title>
     <link rel="stylesheet" href="map.css" />
-    <link rel="stylesheet" href="ui.css?v=95ce819afdd5" />
+    <link rel="stylesheet" href="ui.css?v=b210bbc65384" />
     <script src="map.js"></script>
   </head>
   <body>
     <main id="map"></main>
+    <div id="pinBar" hidden>
+      <span id="pinMessage" role="status"></span
+      ><button id="cancelPin">Cancel</button
+      ><button id="usePin" hidden>Use pin</button>
+    </div>
     <button id="edit" hidden>Edit run</button>
     <aside>
       <header>
@@ -31,6 +36,19 @@
         ><strong>Dénivelé</strong><button id="library">My runs</button
         ><button id="info" aria-label="About the data">ⓘ</button>
       </header>
+      <button
+        id="editTargets"
+        hidden
+        aria-controls="form"
+        aria-expanded="false"
+      >
+        <span><b id="searchPlace"></b><span id="searchGoal"></span></span
+        ><span id="editText">Edit run</span>
+      </button>
+      <div id="shortcuts" hidden>
+        <button id="editRules">Adjust route</button
+        ><button id="editRace">Train for a race</button>
+      </div>
       <form id="form">
         <label for="address">Starting point</label>
         <div class="field">
@@ -86,6 +104,8 @@
             </div></label
           >
         </div>
+        <div id="scaledGain" role="status"></div>
+        <div id="racePanel"></div>
         <label for="mode">Training mode</label>
         <select id="mode">
           <option value="target">Match my targets</option>
@@ -111,10 +131,30 @@
           ><button type="button" data-value="path">Paved path</button
           ><button type="button" data-value="trail">Trail</button>
         </div>
-        <label class="repeat" id="repLabel"
-          ><input type="checkbox" id="repeats" checked />Allow hill
-          repeats</label
-        >
+        <div id="routeRules">
+          <label class="repeat"
+            ><input id="avoidStairs" type="checkbox" />Avoid mapped
+            stairs</label
+          >
+          <label class="repeat" id="repLabel"
+            ><input type="checkbox" id="repeats" checked />Allow hill
+            repeats</label
+          >
+          <label id="capField"
+            >Maximum extra laps<select id="lapCap">
+              <option value="">Automatic</option>
+            </select></label
+          >
+          <div id="pinActions">
+            <button type="button" id="waypointsBtn">+ Waypoint</button
+            ><button type="button" id="avoidPointsBtn">Avoid section</button>
+          </div>
+          <p>
+            Pass within 60 m of each waypoint. Stay 20 m clear of each avoid
+            pin. Up to three of each.
+          </p>
+          <div id="pinList"></div>
+        </div>
         <div id="parisPrefs">
           <label class="repeat"
             ><input id="preferParks" type="checkbox" />Prefer parks and
@@ -130,6 +170,9 @@
           need detailed local coverage.
         </div>
         <button id="go">Find loops</button>
+        <div id="pending" role="status" hidden>
+          Run the search again to apply your changes.
+        </div>
       </form>
       <details id="coach">
         <summary>Describe a run instead</summary>
@@ -148,8 +191,19 @@
       </details>
       <section>
         <button id="cancel" hidden>Cancel search</button>
-        <div class="heading">Route options <span id="count"></span></div>
+        <div class="heading">
+          Route options <span id="count"></span
+          ><button id="compare" hidden>Compare</button>
+        </div>
         <div id="cards"></div>
+        <nav class="routePager" aria-label="Route sets" hidden>
+          <button type="button" class="earlier" aria-label="Previous routes">
+            ← Back
+          </button>
+          <span aria-live="polite"></span>
+          <button type="button" class="more">Show more routes →</button>
+        </nav>
+        <button id="noLaps" hidden>Search again without extra laps</button>
         <div id="status" role="status">
           Set your distance and climb, then find loops.
         </div>
@@ -161,18 +215,42 @@
       ><button id="plus" aria-label="Zoom in">+</button
       ><button id="minus" aria-label="Zoom out">−</button>
     </div>
+    <button id="mapFocus" hidden aria-label="Clear map highlight"></button>
     <div id="toast" hidden></div>
     <article hidden>
       <div id="switcher" aria-label="Route choices"></div>
+      <nav class="routePager" aria-label="Route sets" hidden>
+        <button type="button" class="earlier" aria-label="Previous routes">
+          ← Back
+        </button>
+        <span aria-live="polite"></span>
+        <button type="button" class="more">Show more routes →</button>
+      </nav>
       <div class="heading">
         <b id="summary"></b><button id="play">▶　3D preview</button>
       </div>
       <div id="actions">
+        <button id="explore" title="Explore the loops in full screen">
+          ◎ Run view · POV
+        </button>
         <button id="gpx">↓ GPX</button><button id="saveRoute">☆ Save</button
-        ><button id="share">Share</button><button id="compare">Compare</button
+        ><button id="share">Share</button
+        ><button id="compareMobile">Compare</button
         ><button id="training">Climbs &amp; Garmin</button>
       </div>
+      <div id="insights">
+        <button id="mobileRules">Adjust route</button
+        ><button id="quality">Surface &amp; roads</button>
+        <button id="findHills">Find hills</button>
+        <span id="overlap"></span>
+      </div>
       <div id="reason"></div>
+      <div id="rulesApplied"></div>
+      <details id="raceFit" hidden>
+        <summary id="raceHeadline"></summary>
+        <div id="raceNote"></div>
+      </details>
+      <div id="trade" aria-live="polite"></div>
       <div id="profile">
         <svg id="plot" viewBox="0 0 600 78" preserveAspectRatio="none"></svg>
         <div id="cursor" hidden></div>
@@ -181,6 +259,66 @@
       <div id="detail"></div>
       <button id="climb" title="Start preview at this climb" hidden></button>
     </article>
+    <div id="tour" hidden role="region" aria-label="Run view">
+      <canvas id="street" hidden aria-label="Simulated street scene"></canvas>
+      <svg id="guide" aria-hidden="true">
+        <path id="guideLine" />
+        <use href="#guideLine" />
+      </svg>
+      <div class="tourTop">
+        <button id="leaveTour" aria-label="Exit run view">
+          ← <span>Back</span>
+        </button>
+        <div id="tourRoutes" aria-label="Choose a loop"></div>
+        <select id="tourCamera" aria-label="Camera">
+          <option value="eyes">Runner POV</option>
+          <option value="chase">Chase runner</option>
+          <option value="air">Flyover</option>
+          <option value="map">Overview</option>
+        </select>
+      </div>
+      <div class="tourBottom">
+        <div id="tourNav">
+          <svg
+            id="routeInset"
+            viewBox="0 0 124 124"
+            aria-label="Position on route"
+          >
+            <path id="insetLine" />
+            <circle id="insetStart" r="3" fill="white" />
+            <circle id="insetDot" r="5" />
+          </svg>
+          <div>
+            <div id="tourPlace"></div>
+            <div id="tourStats"></div>
+            <div id="simNote">
+              Simulated streets · © OpenStreetMap contributors · OpenFreeMap
+            </div>
+          </div>
+        </div>
+        <div id="tourControls">
+          <button id="tourPlay" aria-label="Pause">Ⅱ</button>
+          <div id="tourProgress">
+            <div class="tourNumbers">
+              <b id="tourDistance"></b><span id="tourRemaining"></span>
+            </div>
+            <div class="tourTrack">
+              <svg viewBox="0 0 600 78" preserveAspectRatio="none">
+                <path id="tourShape" /></svg
+              ><input
+                id="tourSeek"
+                aria-label="Position along loop"
+                type="range"
+                min="0"
+                max="10000"
+                value="0"
+              />
+            </div>
+          </div>
+          <button id="tourSpeed" title="Change playback speed">10×</button>
+        </div>
+      </div>
+    </div>
     <dialog>
       <button id="close" aria-label="Close">×</button>
       <h2>Running in France</h2>
@@ -203,9 +341,12 @@
       <p>
         Searches go to IGN. Paris, Meudon, Saint-Cloud, Montmorency and
         Fontainebleau use local routing. Elsewhere IGN receives route
-        coordinates and terrain requests. Road and path categories outside
-        detailed coverage describe mapped way types. Actual paving may vary. Map
-        tiles come from OpenFreeMap.
+        coordinates and terrain requests. Race GPX files are analysed in your
+        browser. Outside detailed coverage, waypoint coordinates are sent to IGN
+        for routing. Road and path categories outside detailed coverage describe
+        mapped way types. Actual paving may vary. Map tiles come from
+        OpenFreeMap. Run view also requests IGN aerial tiles for the viewed
+        area. Buildings and elevation are approximate.
       </p>
       <p>
         Network ©
@@ -228,6 +369,6 @@
       <h2 id="sheetTitle"></h2>
       <div id="content"></div>
     </dialog>
-    <script type="module" src="app.js?v=a5ef4d6b8e37"></script>
+    <script type="module" src="app.js?v=678eea46359c"></script>
   </body>
 </html>
