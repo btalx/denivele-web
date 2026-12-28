@@ -3,13 +3,19 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#172832"><meta name="description" content="Find running loops in France by distance, climb and surface. Compare elevation profiles and follow each route in 3D."><title>Dénivelé — Running routes in France</title>
+    <meta name="theme-color" content="#172832" />
+    <meta
+      name="description"
+      content="Find running loops in France by distance, climb and surface. Compare elevation profiles and follow each route in 3D."
+    />
+    <title>Dénivelé — Running routes in France</title>
     <link rel="stylesheet" href="map.css" />
-    <link rel="stylesheet" href="ui.css?v=c72603d36687" />
+    <link rel="stylesheet" href="ui.css?v=95ce819afdd5" />
     <script src="map.js"></script>
   </head>
   <body>
-    <main id="map"></main><button id="edit" hidden>Edit run</button>
+    <main id="map"></main>
+    <button id="edit" hidden>Edit run</button>
     <aside>
       <header>
         <svg
@@ -22,7 +28,7 @@
           stroke-linejoin="round"
         >
           <path d="M2 28 17 4l5 8-10 16M19 28l10-16 9 16" /></svg
-        ><strong>Dénivelé</strong><small>FRANCE</small
+        ><strong>Dénivelé</strong><button id="library">My runs</button
         ><button id="info" aria-label="About the data">ⓘ</button>
       </header>
       <form id="form">
@@ -80,6 +86,24 @@
             </div></label
           >
         </div>
+        <label for="mode">Training mode</label>
+        <select id="mode">
+          <option value="target">Match my targets</option>
+          <option value="natural">Natural loop · no added laps</option>
+          <option value="hunt">Elevation hunting · maximize climb</option>
+          <option value="intervals">Hill intervals</option>
+        </select>
+        <label id="lapField" hidden
+          >Uphill repetitions
+          <input
+            id="intervals"
+            required
+            type="number"
+            value="4"
+            min="2"
+            max="12"
+            step="1"
+        /></label>
         <label>Preferred surface</label>
         <div id="surfaces">
           <button type="button" data-value="any" class="active">Any</button
@@ -103,11 +127,12 @@
         </div>
         <div id="coverage" hidden>
           IGN walking routes · Paving unverified. Park and major-road filters
-          are Paris-only.
+          need detailed local coverage.
         </div>
         <button id="go">Find loops</button>
       </form>
-      <details id="coach"><summary>Describe a run instead</summary>
+      <details id="coach">
+        <summary>Describe a run instead</summary>
         <label for="brief">English or French</label>
         <div class="prompt">
           <textarea
@@ -125,7 +150,9 @@
         <button id="cancel" hidden>Cancel search</button>
         <div class="heading">Route options <span id="count"></span></div>
         <div id="cards"></div>
-        <div id="status" role="status">Set your distance and climb, then find loops.</div>
+        <div id="status" role="status">
+          Set your distance and climb, then find loops.
+        </div>
       </section>
     </aside>
     <div id="tools">
@@ -135,9 +162,15 @@
       ><button id="minus" aria-label="Zoom out">−</button>
     </div>
     <div id="toast" hidden></div>
-    <article hidden><div id="switcher" aria-label="Route choices"></div>
+    <article hidden>
+      <div id="switcher" aria-label="Route choices"></div>
       <div class="heading">
         <b id="summary"></b><button id="play">▶　3D preview</button>
+      </div>
+      <div id="actions">
+        <button id="gpx">↓ GPX</button><button id="saveRoute">☆ Save</button
+        ><button id="share">Share</button><button id="compare">Compare</button
+        ><button id="training">Climbs &amp; Garmin</button>
       </div>
       <div id="reason"></div>
       <div id="profile">
@@ -157,8 +190,8 @@
         preferences you leave out. Choose an address or use ⌖ to pick a start on
         the map. Loops start at a nearby mapped junction. Targets are
         approximate. Where surfaces are missing, roads, sidewalks and crossings
-        are assumed paved. Allow repeats to revisit climbs. In Paris, park
-        coverage includes mapped gardens and woodland. Major-road proximity
+        are assumed paved. Allow repeats to revisit climbs. In detailed areas,
+        park coverage includes mapped gardens and woodland. Major-road proximity
         counts segments within about 22 m of major roads. These preferences
         cannot guarantee quiet streets or open gates.
       </p>
@@ -168,17 +201,21 @@
         stairs. Check crossings, park hours and access before running.
       </p>
       <p>
-        Searches go to IGN. In Paris we route locally. Elsewhere IGN receives
-        route coordinates and terrain requests. Road and path categories outside
-        Paris describe mapped way types. Actual paving may vary. Map tiles come
-        from OpenFreeMap.
+        Searches go to IGN. Paris, Meudon, Saint-Cloud, Montmorency and
+        Fontainebleau use local routing. Elsewhere IGN receives route
+        coordinates and terrain requests. Road and path categories outside
+        detailed coverage describe mapped way types. Actual paving may vary. Map
+        tiles come from OpenFreeMap.
       </p>
       <p>
         Network ©
         <a href="https://www.openstreetmap.org/copyright"
           >OpenStreetMap contributors</a
         >
-        · <a href="graph.json" download>Network data (ODbL)</a><br />Terrain ©
+        · <a href="graph.json" download>Paris (ODbL)</a> ·
+        <a href="west-graph.json" download>West</a> ·
+        <a href="north-graph.json" download>North</a> ·
+        <a href="forest-graph.json" download>Fontainebleau</a><br />Terrain ©
         <a href="https://www.data.gouv.fr/datasets/rge-alti-r"
           >IGN RGE ALTI®</a
         >
@@ -186,6 +223,11 @@
         Géoplateforme<br />Map © OpenFreeMap · OpenMapTiles
       </p>
     </dialog>
-    <script type="module" src="app.js?v=04a53085e5e7"></script>
+    <dialog id="sheet">
+      <button id="dismiss" aria-label="Close">×</button>
+      <h2 id="sheetTitle"></h2>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="app.js?v=a5ef4d6b8e37"></script>
   </body>
 </html>
