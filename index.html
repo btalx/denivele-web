@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172832"><meta name="description" content="Find running loops in France by distance, climb and surface. Compare elevation profiles and follow each route in 3D."><title>Dénivelé — Running routes in France</title>
+    <link rel="stylesheet" href="map.css" />
+    <link rel="stylesheet" href="ui.css?v=c72603d36687" />
+    <script src="map.js"></script>
+  </head>
+  <body>
+    <main id="map"></main><button id="edit" hidden>Edit run</button>
+    <aside>
+      <header>
+        <svg
+          width="40"
+          height="32"
+          viewBox="0 0 40 32"
+          fill="none"
+          stroke="#f65424"
+          stroke-width="5"
+          stroke-linejoin="round"
+        >
+          <path d="M2 28 17 4l5 8-10 16M19 28l10-16 9 16" /></svg
+        ><strong>Dénivelé</strong><small>FRANCE</small
+        ><button id="info" aria-label="About the data">ⓘ</button>
+      </header>
+      <form id="form">
+        <label for="address">Starting point</label>
+        <div class="field">
+          <svg
+            width="21"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" /></svg
+          ><input
+            id="address"
+            required
+            autocomplete="off"
+            value="Place Gambetta, Paris 20e"
+          /><button
+            type="button"
+            id="pin"
+            title="Pick start on map"
+            aria-label="Pick start on map"
+          >
+            ⌖
+          </button>
+          <div id="options"></div>
+        </div>
+        <div class="pair">
+          <label
+            >Distance
+            <div class="field">
+              <input
+                type="number"
+                id="km"
+                min="2"
+                max="60"
+                step="0.1"
+                required
+                value="12"
+              />km
+            </div></label
+          ><label
+            >Elevation gain
+            <div class="field">
+              <input
+                type="number"
+                id="gain"
+                min="0"
+                max="3000"
+                required
+                value="180"
+              />m D+
+            </div></label
+          >
+        </div>
+        <label>Preferred surface</label>
+        <div id="surfaces">
+          <button type="button" data-value="any" class="active">Any</button
+          ><button type="button" data-value="road">Road</button
+          ><button type="button" data-value="path">Paved path</button
+          ><button type="button" data-value="trail">Trail</button>
+        </div>
+        <label class="repeat" id="repLabel"
+          ><input type="checkbox" id="repeats" checked />Allow hill
+          repeats</label
+        >
+        <div id="parisPrefs">
+          <label class="repeat"
+            ><input id="preferParks" type="checkbox" />Prefer parks and
+            woods</label
+          >
+          <label class="repeat"
+            ><input id="avoidBusyRoads" type="checkbox" />Avoid major
+            roads</label
+          >
+        </div>
+        <div id="coverage" hidden>
+          IGN walking routes · Paving unverified. Park and major-road filters
+          are Paris-only.
+        </div>
+        <button id="go">Find loops</button>
+      </form>
+      <details id="coach"><summary>Describe a run instead</summary>
+        <label for="brief">English or French</label>
+        <div class="prompt">
+          <textarea
+            id="brief"
+            rows="2"
+            maxlength="450"
+            placeholder="12 km from Belleville, Paris, 180 m D+, paved paths, no repeats"
+          ></textarea
+          ><button id="ask">Plan</button>
+        </div>
+        <div id="feedback" role="status"></div>
+        <button hidden id="enable">Enable on-device AI</button>
+      </details>
+      <section>
+        <button id="cancel" hidden>Cancel search</button>
+        <div class="heading">Route options <span id="count"></span></div>
+        <div id="cards"></div>
+        <div id="status" role="status">Set your distance and climb, then find loops.</div>
+      </section>
+    </aside>
+    <div id="tools">
+      <button id="dim">3D</button
+      ><button id="fit" title="Fit route" aria-label="Fit route">⛶</button
+      ><button id="plus" aria-label="Zoom in">+</button
+      ><button id="minus" aria-label="Zoom out">−</button>
+    </div>
+    <div id="toast" hidden></div>
+    <article hidden><div id="switcher" aria-label="Route choices"></div>
+      <div class="heading">
+        <b id="summary"></b><button id="play">▶　3D preview</button>
+      </div>
+      <div id="reason"></div>
+      <div id="profile">
+        <svg id="plot" viewBox="0 0 600 78" preserveAspectRatio="none"></svg>
+        <div id="cursor" hidden></div>
+      </div>
+      <div id="axis"></div>
+      <div id="detail"></div>
+      <button id="climb" title="Start preview at this climb" hidden></button>
+    </article>
+    <dialog>
+      <button id="close" aria-label="Close">×</button>
+      <h2>Running in France</h2>
+      <p>
+        Describe your run in English or French. The assistant uses an available
+        on-device model or local text rules. It keeps existing values for
+        preferences you leave out. Choose an address or use ⌖ to pick a start on
+        the map. Loops start at a nearby mapped junction. Targets are
+        approximate. Where surfaces are missing, roads, sidewalks and crossings
+        are assumed paved. Allow repeats to revisit climbs. In Paris, park
+        coverage includes mapped gardens and woodland. Major-road proximity
+        counts segments within about 22 m of major roads. These preferences
+        cannot guarantee quiet streets or open gates.
+      </p>
+      <p>
+        Drag across the profile to inspect a point. The 3D preview exaggerates
+        terrain 1.8×. Ground heights can differ from bridges, tunnels and
+        stairs. Check crossings, park hours and access before running.
+      </p>
+      <p>
+        Searches go to IGN. In Paris we route locally. Elsewhere IGN receives
+        route coordinates and terrain requests. Road and path categories outside
+        Paris describe mapped way types. Actual paving may vary. Map tiles come
+        from OpenFreeMap.
+      </p>
+      <p>
+        Network ©
+        <a href="https://www.openstreetmap.org/copyright"
+          >OpenStreetMap contributors</a
+        >
+        · <a href="graph.json" download>Network data (ODbL)</a><br />Terrain ©
+        <a href="https://www.data.gouv.fr/datasets/rge-alti-r"
+          >IGN RGE ALTI®</a
+        >
+        · Licence Ouverte 2.0<br />IGN BD TOPO® · NASA/NGA SRTM3 via
+        Géoplateforme<br />Map © OpenFreeMap · OpenMapTiles
+      </p>
+    </dialog>
+    <script type="module" src="app.js?v=bbda49a02ffb"></script>
+  </body>
+</html>
