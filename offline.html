@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172832" />
+    <title>Saved routes · Dénivelé</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="offline.css" />
+    <script type="module" src="offline.js"></script>
+  </head>
+  <body>
+    <header>
+      <img src="icon-192.png" width="48" height="48" alt="" />
+      <strong>Dénivelé</strong>
+      <a id="openDenivele" href="./">Open Dénivelé</a>
+    </header>
+    <main id="offlineRoutes">
+      <div id="offlineBrowse">
+        <h1 data-i18n>Saved routes</h1>
+        <p data-i18n>Access the routes saved in this browser, even without a connection.</p>
+        <details id="offlineWeek" hidden>
+          <summary></summary>
+          <small></small>
+          <ol></ol>
+        </details>
+        <p data-i18n id="offlineStatus" role="status"></p>
+        <ul id="offlineList"></ul>
+      </div>
+      <section id="offlineDetail" aria-labelledby="offlineName" hidden>
+        <button id="offlineBack" type="button" data-i18n>Back to saved routes</button>
+        <h2 id="offlineName" tabindex="-1"></h2>
+        <p id="offlineSummary"></p>
+        <p id="offlineChecks"></p>
+        <section id="guidePanel" class="guide" aria-label="Course guidance">
+          <strong data-i18n id="gpsCue" role="status"></strong>
+          <span id="gpsProgress"></span>
+          <progress id="gpsCompletion" aria-label="Course progress" max="1" value="0" hidden></progress>
+          <button type="button" id="followGps" data-i18n>Start GPS guidance</button>
+          <small>Start at the first point and keep this screen open. Cues estimate bends from the route shape. Check signs and crossings. GPS stays on this device.</small>
+        </section>
+        <figure>
+          <figcaption>Route outline · Dot marks the start</figcaption>
+          <svg id="offlineOutline" viewBox="0 0 360 190" role="img" aria-label="Route outline">
+            <polyline />
+            <circle r="5" />
+            <circle r="6" id="matchedPoint" visibility="hidden" />
+          </svg>
+          <small id="matchedLabel" hidden data-i18n>Blue marks your matched course position</small>
+        </figure>
+        <figure>
+          <figcaption>Elevation profile <span id="offlineRange"></span></figcaption>
+          <svg id="offlineProfile" viewBox="0 0 360 100" role="img" aria-label="Elevation profile over distance">
+            <polyline />
+            <line id="elevationCursor" visibility="hidden" y1="0" y2="100" stroke="#213bd2" stroke-width="3"/>
+          </svg>
+        </figure>
+        <figure id="areaPanel" hidden>
+          <figcaption>Street &amp; path map · North up</figcaption>
+          <canvas width="840" height="600" id="offlineMap" aria-label="Saved route over local streets and paths"></canvas>
+          <label>Zoom <select id="mapZoom"><option value="1">Full route</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select></label>
+          <label>Follow the route <input type="range" min="0" id="alongRoute" /></label>
+          <small>Orange marks the selected route point, not your GPS location. © OpenStreetMap contributors · ODbL</small>
+        </figure>
+        <button id="storeArea" hidden></button>
+        <p id="mapStatus" role="status"></p>
+        <button id="offlineGpx" type="button">Download GPX</button>
+      </section>
+      <noscript>Enable JavaScript to read saved routes from this browser.</noscript>
+    </main>
+  </body>
+</html>

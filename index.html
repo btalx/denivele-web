@@ -9,11 +9,14 @@
       content="Find running loops in France by distance, climb and surface. Compare elevation profiles and follow each route in 3D."
     />
     <title>Dénivelé — Running routes in France</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <script type="module" src="offline.js"></script>
     <link rel="stylesheet" href="map.css" />
-    <link rel="stylesheet" href="ui.css?v=5ffa79604a31" />
+    <link rel="stylesheet" href="theme.css?v=7876e909ee7a" />
     <script src="map.js"></script>
   </head>
-  <body data-view="plan">
+  <body data-view="home">
     <main id="map"></main>
     <div id="pinBar" hidden>
       <span id="pinMessage" role="status"></span
@@ -23,53 +26,691 @@
     <button id="edit" hidden>Edit run</button>
     <aside>
       <header>
-        <svg
-          width="40"
-          height="32"
-          viewBox="0 0 40 32"
-          fill="none"
-          stroke="#f65424"
-          stroke-width="5"
-          stroke-linejoin="round"
-        >
-          <path d="M2 28 17 4l5 8-10 16M19 28l10-16 9 16" /></svg
+        <svg width="29" height="29" viewBox="0 0 24 24" fill="none" stroke="var(--ds-accent)" stroke-width="2.1" stroke-linecap="round" aria-hidden="true">
+          <path d="M2 16 8 6M7 18 15 4M13 18 19 8M18 18l4-7" /></svg
         ><strong>Dénivelé</strong
+        ><button id="showDevices" aria-controls="wearables" hidden>
+          Devices</button
         ><button id="info" aria-label="About the data">ⓘ</button>
+        <button id="athleteButton" type="button" aria-label="Profile and settings" aria-haspopup="dialog"></button>
       </header>
-      <nav id="primaryNav" aria-label="Main navigation">
-        <button data-view="plan" aria-current="page">
-          <svg viewBox="0 0 24 24">
-            <path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4M3 21h18" /></svg
-          >Plan
-        </button>
-        <button data-view="routes">
-          <svg viewBox="0 0 24 24">
-            <circle cx="6" cy="5" r="2.5" />
-            <circle cx="18" cy="19" r="2.5" />
-            <path d="M9 5h8a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 1 0 0 7h8" /></svg
-          >Routes
-        </button>
-        <button data-view="train">
-          <svg viewBox="0 0 24 24">
-            <path d="M2 19l7-14 5 10 3-6 5 10H2zM6 11l3 2 3-2" /></svg
-          >Train
-        </button>
-        <button data-view="runs">
-          <svg viewBox="0 0 24 24">
-            <path
-              d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1zM9 8h6M9 11h4"
-            /></svg
-          >My runs
-        </button>
-      </nav>
-      <div id="hub" hidden></div>
-      <div id="emptyRoutes" class="viewIntro" hidden>
-        <h2>Find your first loop</h2>
-        <p>Choose a start and training target to compare routes here.</p>
-        <button id="emptyPlan">Plan a run</button
-        ><button id="emptySaved">Saved routes</button>
+      <div id="home">
+        <div id="trainingContent">
+        <p id="networkNotice" role="status" hidden></p>
+        <button id="syncAlert" hidden></button>
+        <div id="planViews" hidden>
+          <button type="button" data-view="season" data-i18n>Training plan</button>
+          <button type="button" data-view="calendar" data-i18n>Calendar</button>
+        </div>
+        <div id="calendarHeading" class="dashboardTitle" hidden>
+          <div>
+            <p id="todayText"></p>
+            <h1 id="dashboardHeading">Training log</h1>
+          </div>
+          <button id="planHome">
+            Plan a run <span aria-hidden="true">→</span></button
+          ><button id="logRun">+ Log activity</button>
+        </div>
+        <section id="seasonPage" aria-labelledby="seasonTitle" hidden></section>
+        <section id="coachAccess" hidden aria-labelledby="coachAccessTitle">
+          <h1 id="coachAccessTitle">Coach</h1>
+          <p id="coachAccessHelp"></p>
+          <code>~/.config/denivele/Denivele.webloc</code>
+          <p id="coachAccessRemember"></p>
+          <button type="button" class="ds-primary"></button>
+        </section>
+        <section id="chatPage" hidden>
+          <div class="chatHeading">
+            <button id="paceMenu" aria-controls="paceTools" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 8h18M3 16h12"/></svg></button>
+            <h1><svg viewBox="0 0 24 24"><path d="M2 16 8 6M7 18 15 4M13 18 19 8M18 18l4-7"/></svg>Coach</h1>
+            <button id="newChat"></button>
+          </div>
+          <div id="paceTools">
+            <button id="paceClose"></button>
+            <strong id="paceHistory"></strong>
+            <button id="paceToday" class="ds-secondary"></button>
+            <div id="chatControls">
+              <input id="chatSearch" type="search" autocomplete="off" maxlength="160" hidden />
+              <select id="chatThreads"></select
+              ><button id="deleteChat" class="ds-secondary"></button>
+              <label><input id="keepChat" type="checkbox" autocomplete="off" /><span></span></label>
+              <small role="status" id="chatNotice"></small>
+            </div>
+            <details id="chatTrend">
+              <summary></summary>
+              <div></div>
+            </details>
+            <details id="paceFiles">
+              <summary></summary>
+              <label id="chatAttachment"
+                ><span></span
+                ><select id="chatActivity"></select
+              ></label>
+              <p id="chatMetrics"></p>
+              <label id="chatTargets" hidden>
+                <input type="checkbox" autocomplete="off" />
+                <span></span>
+              </label>
+              <div class="chatCourse">
+                <select id="chatRace"></select>
+                <label class="ds-secondary"
+                  ><span></span><input id="chatFile" type="file" accept=".gpx,application/gpx+xml"
+                /></label>
+                <button id="chatDetach" class="ds-secondary" hidden></button>
+              </div>
+              <small id="chatCoursePreview" role="status"></small>
+            </details>
+            <details id="paceSharing">
+              <summary></summary>
+              <label id="chatShare"><input id="chatFollow" type="checkbox" checked autocomplete="off" /><span></span></label>
+              <small data-i18n
+                >Sending shares your text, today’s session targets, seven-day running totals and next race metrics with
+                Anthropic using your API credits. Leave out names and addresses.</small
+              >
+              <label id="coachHistory">
+                <input form="paceForm" type="checkbox" checked autocomplete="off" />
+                <span data-i18n>Let Claude look up my training context</span>
+                <small data-i18n
+                  >Training totals across available history, terrain, availability, the next six days, proposed workouts, weekly race targets and last week’s comparison. Up to three API
+                  calls per question.</small
+                >
+              </label>
+              <small id="sharedProfile"></small>
+              <label id="coachWhoop" hidden>
+                <input form="paceForm" type="checkbox" autocomplete="off" />
+                <span data-i18n>Share the WHOOP values below with Anthropic for this answer</span>
+                <small></small>
+              </label>
+            </details>
+            <details id="athleteMemory"></details>
+            <details id="coachMemory">
+              <summary data-i18n>Coach memory</summary>
+              <label for="coachNote" data-i18n>Preferences and goals</label>
+              <textarea rows="2" maxlength="400" id="coachNote" autocomplete="off"></textarea>
+              <label
+                ><span data-i18n>Coaching style</span>
+                <select></select
+              ></label>
+              <button type="button" class="ds-secondary" data-save data-i18n>Save on this device</button>
+              <button type="button" class="ds-secondary" data-clear data-i18n>Forget all</button>
+              <section></section>
+              <label
+                ><input type="checkbox" autocomplete="off" />
+                <span data-i18n>Send my note, style and any attached exchange to Claude once</span></label
+              >
+              <small role="status"></small>
+            </details>
+          </div>
+          <div id="paceFeed">
+            <button type="button" id="backProgress" hidden>‹ <span data-i18n>Progress</span></button>
+            <div id="paceWelcome"></div>
+            <div id="chatLog"></div>
+            <div id="pacePending" hidden></div>
+            <div role="status" id="paceStatus"></div>
+            <div id="coachReferences" hidden></div>
+            <div id="coachActions" hidden></div>
+            <div id="paceLoop"></div>
+          </div>
+          <details id="claudeCoach" open hidden>
+            <summary>Coach</summary>
+            <div id="chatPrompts"></div>
+            <button id="paceConsent" aria-controls="paceTools"></button>
+            <button type="button" id="paceInterview" role="switch" aria-checked="false" hidden></button>
+            <form id="paceForm">
+              <button type="button" id="paceAdd" aria-controls="paceTools">+</button>
+              <textarea id="coachQuestion" rows="1" maxlength="600" required autocomplete="off"></textarea>
+              <button type="submit"><svg viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+            </form>
+          </details>
+        </section>
+        <div id="progressTitle" hidden>
+          <h1 data-i18n>Progress</h1>
+          <div class="insightSegment" id="progressPeriod" role="group" aria-label="Progress interval">
+            <button type="button" data-period="week" aria-pressed="true">Weekly</button>
+            <button type="button" data-period="month" aria-pressed="false">Monthly</button>
+          </div>
+        </div>
+        <div id="trainingTabs" role="tablist" aria-label="Progress" hidden>
+          <button
+            type="button"
+            role="tab"
+            id="tabOverview" hidden
+            aria-selected="true"
+            aria-controls="overviewPanel"
+          >
+            Training calendar
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tabProgress"
+            aria-selected="false"
+            aria-controls="progressPanel"
+            tabindex="-1"
+          >
+            Training
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tabRecovery"
+            aria-selected="false"
+            aria-controls="recoveryPanel"
+            tabindex="-1"
+          >
+            Recovery
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tabRacePrep"
+            aria-selected="false"
+            aria-controls="racePrepPanel"
+            tabindex="-1"
+          >
+            Race
+          </button>
+          <button type="button" role="tab" id="tabChallenges" aria-selected="false"
+            aria-controls="challengesPanel" tabindex="-1">
+            Challenges
+          </button>
+        </div>
+        <section
+          id="overviewPanel"
+          role="tabpanel"
+          aria-labelledby="tabOverview"
+          tabindex="0"
+        >
+          <div id="todayPage">
+            <div class="todayMain">
+              <div class="dailyHeader">
+                <h1 id="dailyHello"></h1>
+                <button id="dailyStatus" hidden></button>
+              </div>
+              <button id="todayRecovery" hidden></button>
+              <div id="todaySession">
+                <section id="adaptiveCard" aria-labelledby="dayLabel">
+                  <div class="sessionLead">
+                    <div id="dayDetail" aria-live="polite">
+                      <div class="dayHeader">
+                        <span id="dayStamp"></span>
+                        <span id="weekDemo" class="wearableDemo" hidden>Demo</span>
+                      </div>
+                      <h2 id="dayLabel" tabindex="-1"></h2>
+                      <dl id="dayMetrics"></dl>
+                      <p id="dayReason"></p>
+                      <button id="reasonToggle" type="button" aria-expanded="false" aria-controls="dayReason" data-i18n hidden>Read more</button>
+                    </div>
+                    <details id="dayPreview" hidden>
+                      <summary></summary>
+                      <div role="status"></div>
+                    </details>
+                    <div class="weekActions">
+                      <button id="dayGenerate" class="ds-primary">Find routes →</button>
+                      <button id="dayGo" class="ds-primary" hidden></button>
+                    </div>
+                  </div>
+                  <div class="dayControls">
+                    <label id="timeToday">Time today <select id="todayMinutes"></select></label>
+                    <button id="quickTime" type="button" hidden></button>
+                    <button id="dayEdit"></button>
+                    <button id="dayStart"></button>
+                  </div>
+                  <div id="dayWorkout"></div>
+                  <details id="dayWhy" hidden>
+                    <summary>Why this session?</summary>
+                    <dl id="dayEvidence"></dl>
+                  </details>
+                </section>
+              </div>
+              <section id="coachBrief" hidden>
+                <h3 data-i18n>Coach briefing</h3>
+                <p></p>
+                <small></small>
+                <div id="dayIntent"></div>
+                <div id="dailyInsights" hidden></div>
+                <details>
+                  <summary data-i18n>Weekly review</summary>
+                  <div id="coachWeek"></div>
+                </details>
+              </section>
+              <section id="lastDebrief" hidden></section>
+              <section id="firstSteps" hidden></section>
+              <details id="planChanges" hidden>
+                <summary id="changeSummary" data-i18n>Plan changes</summary>
+                <div id="reschedule" hidden></div>
+                <button class="ds-secondary" id="balanceWeek" hidden></button>
+              </details>
+              <details id="extraSessions">
+                <summary>Plan another run</summary>
+                <div class="homeBox suggestion">
+                  <div class="kicker">
+                    Separate route ideas
+                    <span class="wearableDemo" id="sessionDemo" hidden>Demo</span>
+                  </div>
+                  <div id="sessionOptions" role="group" aria-label="Training options"></div>
+                  <h2 id="sessionName" aria-live="polite"></h2>
+                  <p id="sessionReason"></p>
+                  <p id="recoveryReason" hidden></p>
+                  <div class="sessionActions">
+                    <button id="useSession"></button>
+                    <button id="scheduleSuggestion" hidden>Schedule</button>
+                  </div>
+                </div>
+              </details>
+
+            </div>
+            <div class="todaySide">
+              <div class="weekHead">
+                <h2>Next seven days</h2>
+                <button id="openCalendar">Calendar →</button>
+              </div>
+              <div id="weekStrip" role="group" aria-label="Open a training day in Calendar"></div>
+              <div class="weekFoot">
+                <button id="weekTotal"></button>
+                <button id="weekSettings">Edit usual days</button>
+              </div>
+              <div class="todayRace">
+                <button id="openRace">
+                  <span class="todayKicker">Next race <span id="countdown"></span></span>
+                  <strong id="raceName"></strong>
+                  <span id="raceMeta"></span>
+                  <span id="raceGoal"></span>
+                  <span id="racePhase" hidden></span>
+                </button>
+                <div class="raceActions">
+                  <button id="editGoal">＋ Add race</button>
+                  <button id="raceList">My races</button>
+                </div>
+              </div>
+              <div id="latestActivity">
+                <div class="weekHead">
+                  <h2 data-i18n id="recentTitle">Recent activities</h2>
+                  <button type="button" id="allRecent" data-i18n>View all →</button>
+                </div>
+                <div id="latestRow"></div>
+              </div>
+              <details id="weekExplanation">
+                <summary id="weekFocus"></summary>
+                <p id="weekReason"></p>
+                <p id="loadComparison" hidden></p>
+                <p>Suggestions update with your training. Saved sessions stay on your calendar until you edit them.</p>
+              </details>
+            </div>
+          </div>
+          <div id="calendarPage" hidden>
+            <div class="calendarToolbar">
+              <div id="homeSwitch" role="group" aria-label="Calendar range">
+                <button id="showWeek" aria-pressed="true">Week</button>
+                <button id="showCalendar" aria-pressed="false">Month</button>
+                <button id="showActivities" aria-pressed="false">List</button>
+              </div>
+              <button id="calendarRace">Races →</button>
+            </div>
+            <div id="historyPanels">
+              <section id="dateBrowser">
+                <div class="homeLine">
+                  <h2 id="monthLabel" aria-live="polite"></h2>
+                  <button id="prevMonth" aria-label="Previous week">‹</button>
+                  <button id="thisMonth">Today</button>
+                  <button id="nextMonth" aria-label="Next week">›</button>
+                </div>
+                <div id="calendar" role="group" aria-labelledby="monthLabel"></div>
+                <div class="legend">
+                  <span>Activity</span><span>Today</span><span>Race</span><span>Planned</span>
+                </div>
+                <div id="monthStats"></div>
+                <button type="button" id="askCalendar" class="coachEntry"></button>
+          <button type="button" class="ds-secondary" id="calendarSchedule">＋ Schedule training</button>
+              </section>
+              <section id="calendarAgenda">
+                <div class="homeLine">
+                  <h2 id="activityTitle">Recent activities</h2>
+                  <button id="scheduleRun">＋ Schedule</button>
+                  <button id="allRuns">All dates</button>
+                </div>
+                <div id="calendarSession"></div>
+                <div id="scheduled" hidden></div>
+                <div id="filters" role="group" aria-label="Activity type"></div>
+                <div id="activities" aria-live="polite"></div>
+                <p class="homeNote">Distance and ascent totals include runs and trail runs only. Time includes all sports.</p>
+              </section>
+            </div>
+            <section id="weeklyObjectives" aria-label="Weekly objectives"></section>
+          </div>
+        </section>
+        <section
+          id="progressPanel"
+          class="insightPanel"
+          role="tabpanel"
+          aria-labelledby="tabProgress"
+          tabindex="0"
+          hidden
+        >
+          <span class="wearableDemo" id="progressDemo" hidden>Includes demo workouts</span>
+          <div class="homeBox insightCard">
+            <div class="insightHeading">
+              <div
+                class="insightSegment"
+                id="progressMeasure"
+                role="group"
+                aria-label="Training trend metric"
+              >
+                <button
+                  type="button"
+                  data-measure="distance"
+                  aria-pressed="true"
+                >
+                  Distance
+                </button>
+                <button
+                  type="button"
+                  data-measure="ascent"
+                  aria-pressed="false"
+                >
+                  Ascent
+                </button>
+                <button type="button" data-measure="minutes" aria-pressed="false" data-i18n>Time</button>
+                <button type="button" data-measure="days" aria-pressed="false">
+                  Active days
+                </button>
+              </div>
+            </div>
+            <div id="progressTrend"></div>
+          </div>
+          <button id="askProgress" class="coachEntry" type="button"></button>
+          <p class="insightNote" id="progressRange" aria-live="polite"></p>
+          <dl class="insightMetrics" id="progressMetrics"></dl>
+          <button type="button" class="insightAction" id="progressGoals">Edit weekly goals</button>
+          <section id="reportsContent" aria-label="Training report"></section>
+          <div class="homeBox insightCard">
+            <div class="insightHeading">
+              <h3>Latest activities</h3>
+              <button type="button" class="insightAction" id="progressHistory">
+                View calendar
+              </button>
+            </div>
+            <div id="progressRecent"></div>
+          </div>
+          <div id="debrief"></div>
+          <div id="performance"></div>
+          <details class="insightDetail">
+            <summary>Weekly running load</summary>
+            <div id="progressLoad"></div>
+          </details>
+        </section>
+        <section
+          id="recoveryPanel"
+          class="insightPanel"
+          role="tabpanel"
+          aria-labelledby="tabRecovery"
+          tabindex="0"
+          hidden
+        >
+          <div class="insightHeading">
+            <h2>WHOOP recovery</h2>
+            <span class="wearableDemo" id="recoveryDemo" hidden>Demo</span>
+            <button
+              type="button"
+              class="insightAction"
+              id="recoveryDevices"
+              hidden
+            >
+              Manage devices
+            </button>
+          </div>
+          <p class="insightNote" id="recoveryDate"></p>
+          <div class="homeBox insightCard" id="recoveryHistory" hidden>
+            <div class="insightHeading">
+              <div
+                class="insightSegment"
+                id="recoveryMeasure"
+                role="group"
+                aria-label="Daily reading metric"
+              >
+                <button
+                  type="button"
+                  data-measure="recovery"
+                  aria-pressed="true"
+                >
+                  Recovery
+                </button>
+                <button
+                  type="button"
+                  data-measure="sleepMinutes"
+                  aria-pressed="false"
+                >
+                  Sleep
+                </button>
+                <button type="button" data-measure="hrvMs" aria-pressed="false">
+                  HRV
+                </button>
+                <button
+                  type="button"
+                  data-measure="restingHr"
+                  aria-pressed="false"
+                >
+                  Resting HR
+                </button>
+              </div>
+            </div>
+            <div id="recoveryTrend"></div>
+          </div>
+          <dl class="insightMetrics" id="recoveryMetrics" hidden></dl>
+          <button type="button" id="askRecovery" class="coachEntry"></button>
+          <div class="homeBox insightCard" id="recoveryPlan" hidden>
+            <div class="insightHeading">
+              <h3>Today’s session</h3>
+              <button class="insightAction" id="toggleRecovery" aria-pressed="true">Adjustments on</button>
+            </div>
+            <p class="insightNote" id="recoveryPlanNote"></p>
+            <p class="insightNote" id="recoveryRules">Adjustments use today’s verified WHOOP score and compare sleep with your recent nights when available. They can shorten a suggestion. Your saved workouts stay unchanged.</p>
+            <button type="button" class="insightAction insightPrimary" id="recoveryPlanOpen"></button>
+          </div>
+          <div id="recoveryBaselines" class="performanceSection"></div>
+        </section>
+        <section
+          id="racePrepPanel"
+          class="insightPanel"
+          role="tabpanel"
+          aria-labelledby="tabRacePrep"
+          tabindex="0"
+          hidden
+        >
+          <div class="homeBox insightRace">
+            <div class="insightHeading">
+              <h2 id="racePrepName">Your next race</h2>
+              <span id="racePrepCountdown"></span>
+            </div>
+            <p id="racePrepMeta"></p>
+            <p id="racePrepBlock" hidden></p>
+            <p id="racePrepGoal" hidden></p>
+            <div class="insightActions">
+              <button type="button" class="insightAction" id="racePrepEdit">
+                Add race
+              </button>
+              <button
+                type="button"
+                class="insightAction"
+                id="racePrepList"
+                hidden
+              >
+                My races
+              </button>
+            </div>
+          </div>
+          <button type="button" id="askRace" class="coachEntry"></button>
+          <section id="raceDashboard" hidden></section>
+          <section id="coaching" hidden></section>
+          <div class="insightRaceGrid">
+            <div class="homeBox insightCard">
+              <div class="insightHeading">
+                <h3>Elevation density</h3>
+                <span class="wearableDemo" id="racePrepDemo" hidden
+                  >Includes demo workouts</span
+                >
+              </div>
+              <div id="racePrepDensity"></div>
+            </div>
+            <div class="homeBox insightCard">
+              <h3>Local training session</h3>
+              <p class="insightNote" id="racePrepTarget"></p>
+              <div class="insightActions">
+                <button
+                  type="button"
+                  class="insightAction insightPrimary"
+                  id="racePrepPlan"
+                >
+                  Plan a run
+                </button>
+                <button type="button" class="insightAction" id="raceSchedule" hidden>Schedule</button>
+              </div>
+            </div>
+          </div>
+          <div class="homeBox insightCard">
+            <div class="insightHeading">
+              <h3>Race course</h3>
+              <button type="button" class="insightAction" id="racePrepGpx">Match a race GPX</button>
+              <button type="button" class="insightAction" id="raceDetach" hidden>Detach</button>
+              <input id="raceCourseInput" type="file" accept=".gpx,application/gpx+xml" aria-label="Race GPX file" hidden>
+            </div>
+            <div id="raceCourseInfo"></div>
+            <p class="insightNote" id="raceCourseStatus" role="status"></p>
+          </div>
+          <div id="raceBlocks"></div>
+          <div class="homeBox insightCard" id="raceReadiness"></div>
+        </section>
+        <section id="challengesPanel" class="insightPanel" role="tabpanel"
+          aria-labelledby="tabChallenges" tabindex="0" hidden>
+          <div class="insightHeading"><h2>Challenges</h2></div>
+          <button type="button" id="askChallenges" class="coachEntry"></button>
+          <div id="challengesContent"></div>
+        </section>
+        </div>
+        <div id="devicePage" hidden>
+        <button id="backProfile" class="ds-back">‹ Profile &amp; settings</button>
+        <section
+          class="homeBox wearablePanel"
+          id="wearables"
+          tabindex="-1"
+          aria-labelledby="wearableTitle"
+          hidden
+        >
+          <div class="wearableHeading">
+            <h2 id="wearableTitle">Connected devices</h2>
+            <span class="wearableDemo" id="wearableDemo" hidden>Demo</span>
+          </div>
+          <p id="wearableDescription"></p>
+          <ul
+            id="wearableProviders"
+            aria-label="Wearable providers"
+            hidden
+          ></ul>
+          <div id="wearableWellness" hidden>
+            <div class="wearableHeading">
+              <h3>WHOOP wellness</h3>
+              <time id="wearableWellnessDate"></time>
+            </div>
+            <dl>
+              <div>
+                <dt>Recovery</dt>
+                <dd id="wearableRecovery"></dd>
+              </div>
+              <div>
+                <dt>Sleep</dt>
+                <dd id="wearableSleep"></dd>
+              </div>
+              <div>
+                <dt>HRV</dt>
+                <dd id="wearableHrv"></dd>
+              </div>
+            </dl>
+          </div>
+          <div class="wearableFooter" id="wearableFooter" hidden>
+            <p id="wearableLastSync" hidden>
+              Last sync <time id="wearableLastSyncValue" hidden></time
+              ><span id="wearableNeverSynced">Never synced</span>
+            </p>
+            <div class="wearableActions">
+              <button id="wearableSync" type="button" hidden>Sync now</button>
+              <button id="wearableClear" type="button" hidden>
+                Clear imported data
+              </button>
+            </div>
+          </div>
+          <div class="syncBox" id="phoneAccess" hidden>
+            <h3>Private mobile access</h3>
+            <p id="phoneStatus" role="status">With Tailscale connected, request a code. Open the link in Safari and add it to your Home Screen before entering the code.</p>
+            <button id="pairPhone" class="ds-secondary">Pair phone</button>
+            <button id="revokePhone" class="ds-secondary">Revoke phone access</button>
+          </div>
+          <div class="syncBox" id="phoneReminders" hidden>
+            <h3>Background training reminders</h3>
+            <p>One generic notification at 08:00 Paris time on days in your synced calendar, even with the app closed. Your Mac must be awake and online. Your browser’s push service delivers the reminder. Turn off the separate in-app training reminder to avoid duplicates.</p>
+            <p id="pushState" role="status"></p>
+            <button type="button" class="ds-secondary" id="pushToggle" disabled>Enable background reminders</button>
+            <label id="analysisAlert" hidden><input type="checkbox" autocomplete="off"> <span data-i18n>Also notify me when a new Coach review is ready</span></label>
+          </div>
+          <div class="syncBox" id="planSync" hidden>
+            <h3>Training plan</h3>
+            <p id="planStatus" role="status"></p>
+            <div id="planConflict" hidden>
+              <button id="keepLocal" class="ds-secondary">Keep this device’s edits</button>
+              <button id="keepRemote" class="ds-secondary">Use the Mac’s edits</button>
+            </div>
+            <button id="retryPlan" class="ds-secondary">Sync plan</button>
+            <div class="syncBox" id="librarySync" hidden>
+              <h3>Private route sync</h3>
+              <p>Share saved routes including names and exact starts, workout links and race elevation profiles with filenames through your Mac. Enable on each browser. Turning this off keeps existing copies.</p>
+              <button id="toggleLibrarySync" class="ds-secondary">Enable on this browser</button>
+              <p id="librarySyncStatus" role="status"></p>
+              <div id="libraryConflict" hidden>
+                <button id="libraryLocal" class="ds-secondary">Use this browser’s edits</button>
+                <button id="libraryRemote" class="ds-secondary">Use Mac edits</button>
+              </div>
+              <button id="retryLibrary" class="ds-secondary" hidden>Sync routes now</button>
+            </div>
+            <div class="syncBox" id="chatsSync" hidden>
+              <h3 data-i18n>Private Coach sync</h3>
+              <p data-i18n>Sync saved chats, including any health details, through this Mac. Enable on each browser. Turning this off keeps existing copies. Delete chats while connected to remove shared copies.</p>
+              <button id="toggleChatsSync" class="ds-secondary">Enable on this browser</button>
+              <p id="chatsSyncStatus" role="status"></p>
+              <div id="chatsConflict" hidden>
+                <button id="chatsLocal" class="ds-secondary">Keep this browser’s chat list</button>
+                <button id="chatsRemote" class="ds-secondary">Use Mac chat list</button>
+              </div>
+              <button id="retryChats" class="ds-secondary" hidden>Sync chats now</button>
+            </div>
+            <div class="syncBox" id="journalSync" hidden>
+              <h3>Private journal sync</h3>
+              <p>Share challenge progress and climb labels, effort ratings and route reviews including notes through your Mac. Enable on each browser. Turning this off keeps existing copies.</p>
+              <button id="toggleJournalSync" class="ds-secondary">Enable on this browser</button>
+              <p id="journalSyncStatus" role="status"></p>
+              <div id="journalConflict" hidden>
+                <button id="journalLocal" class="ds-secondary">Use this browser’s edits</button>
+                <button id="journalRemote" class="ds-secondary">Use Mac edits</button>
+              </div>
+              <button id="retryJournal" class="ds-secondary" hidden>Sync journal now</button>
+            </div>
+          </div>
+          <div class="syncBox" id="autoElevation" hidden>
+            <h3>Automatic IGN ascent</h3>
+            <p id="autoElevationStatus" role="status"></p>
+            <button id="toggleElevation" type="button" class="ds-secondary">Turn off</button>
+          </div>
+          <p id="wearableStatus" role="status"></p>
+          <p id="wearableWarning" role="status" hidden></p>
+          <p id="wearableError" role="alert"></p>
+        </section>
+        </div>
       </div>
       <div id="planner">
+        <div id="routesMenu">
+          <h1>Explore</h1>
+          <button id="exploreHistory" type="button" aria-haspopup="dialog">Run map</button>
+          <button id="previousLoops" type="button" hidden>Results</button>
+          <button id="routeLibrary" type="button" aria-haspopup="dialog">Saved</button>
+        </div>
         <button
           id="editTargets"
           hidden
@@ -97,6 +738,12 @@
               <circle cx="12" cy="10" r="3" /></svg
             ><input
               id="address"
+              role="combobox"
+              aria-expanded="false"
+              aria-autocomplete="list"
+              aria-controls="options"
+              aria-describedby="addressHint"
+              enterkeyhint="search"
               required
               autocomplete="off"
               value="Place Gambetta, Paris 20e"
@@ -108,8 +755,9 @@
             >
               ⌖
             </button>
-            <div id="options"></div>
+            <div id="options" role="listbox" aria-label="Starting point suggestions"></div>
           </div>
+          <div id="addressHint" role="status" data-i18n></div>
           <div class="pair">
             <label
               >Distance
@@ -139,35 +787,59 @@
             >
           </div>
           <div id="scaledGain" role="status"></div>
-          <div id="racePanel"></div>
-          <label for="mode">Training mode</label>
-          <select id="mode">
-            <option value="target">Match my targets</option>
-            <option value="natural">Natural loop · no added laps</option>
-            <option value="hunt">Elevation hunting · maximize climb</option>
-            <option value="intervals">Hill intervals</option>
-          </select>
-          <label id="lapField" hidden
-            >Uphill repetitions
-            <input
-              id="intervals"
-              required
-              type="number"
-              value="4"
-              min="2"
-              max="12"
-              step="1"
-          /></label>
-          <label>Preferred surface</label>
-          <div id="surfaces">
-            <button type="button" data-value="any" class="active">Any</button
-            ><button type="button" data-value="road">Road</button
-            ><button type="button" data-value="path">Paved path</button
-            ><button type="button" data-value="trail">Trail</button>
+          <label id="surfaceLabel">Preferred surface</label>
+          <div id="surfaces" role="group" aria-labelledby="surfaceLabel">
+            <button
+              type="button"
+              data-value="any"
+              aria-pressed="true"
+              class="active"
+            >
+              Any</button
+            ><button type="button" data-value="road" aria-pressed="false">
+              Road</button
+            ><button type="button" data-value="path" aria-pressed="false">
+              Paved path</button
+            ><button type="button" data-value="trail" aria-pressed="false">
+              Trail
+            </button>
           </div>
           <details id="preferences">
-            <summary>Route preferences <span id="prefCount"></span></summary>
+            <summary>Route options <span id="prefCount"></span></summary>
+            <label for="mode">Training mode</label>
+            <select id="mode">
+              <option value="target">Match my targets</option>
+              <option value="natural">Natural loop · no added laps</option>
+              <option value="hunt">Elevation hunting · maximize climb</option>
+              <option value="intervals">Hill intervals</option>
+            </select>
+            <label id="lapField" hidden
+              >Uphill repetitions
+              <input
+                id="intervals"
+                required
+                type="number"
+                value="4"
+                min="2"
+                max="12"
+                step="1"
+            /></label>
+            <label for="routePace">Reference pace · min per km-effort</label>
+            <select id="routePace">
+              <option value="4">4 min</option>
+              <option value="5">5 min</option>
+              <option value="6" selected>6 min</option>
+              <option value="7">7 min</option>
+              <option value="8">8 min</option>
+              <option value="9">9 min</option>
+              <option value="10">10 min</option>
+              <option value="12">12 min</option>
+              <option value="15">15 min</option>
+            </select>
+            <p class="paceHint">Used when no workout time is set. Each 100 m of climbing adds 1 km of effort.</p>
             <div id="routeRules">
+              <label class="repeat"><input id="freshTerrain" type="checkbox" disabled />Prefer new terrain</label>
+              <p id="freshHint">Enable GPS matching in Explore → Run map to compare routes.</p>
               <label class="repeat"
                 ><input id="avoidStairs" type="checkbox" />Avoid mapped
                 stairs</label
@@ -204,16 +876,19 @@
               >
             </div>
           </details>
+          <div id="racePanel"></div>
           <div id="coverage" hidden>
             IGN walking routes · Paving unverified. Park and major-road filters
             need detailed local coverage.
           </div>
+          <button type="button" id="activeMode" hidden></button>
           <button id="go">Find loops</button>
           <div id="pending" role="status" hidden>
             Run the search again to apply your changes.
           </div>
         </form>
-        <details id="coach">
+        <button type="button" id="askExplore" class="coachEntry"></button>
+          <details id="coach">
           <summary>Describe a run instead</summary>
           <label for="brief">English or French</label>
           <div class="prompt">
@@ -232,7 +907,7 @@
         <div id="status" role="status"></div>
         <section id="resultsList" hidden>
           <div class="heading">
-            Route options <span id="count"></span
+            Loop options <span id="count"></span
             ><button id="compare" hidden>Compare</button>
           </div>
           <div id="cards"></div>
@@ -247,6 +922,34 @@
         </section>
       </div>
     </aside>
+    <nav id="primaryNav" aria-label="Main navigation">
+      <button data-view="home" aria-current="page">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 10 12 3 21 10V21H15V14H9V21H3Z" /></svg
+        >Today
+      </button>
+      <button id="seasonNav" data-view="season">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m2 20 7-11 4 6 4-5 5 10H2ZM9 9V2l7 2-7 2"/></svg
+        >Plan
+      </button>
+      <button data-view="routes">
+        <svg viewBox="0 0 24 24">
+          <circle cx="6" cy="5" r="2.5" />
+          <circle cx="18" cy="19" r="2.5" />
+          <path d="M9 5h8a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 1 0 0 7h8" /></svg
+        >Explore
+      </button>
+      <button id="coachNav" data-view="chat" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V17H11L5 21V17H4ZM8 9H16M8 12H13"/></svg>
+        Coach
+      </button>
+      <button data-view="progress">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20H21M6 16V11M12 16V4M18 16V8"/></svg>
+        Progress
+      </button>
+    </nav>
+
     <button id="library" hidden>Saved routes</button>
     <div id="tools">
       <button id="dim">3D</button
@@ -257,17 +960,23 @@
     <button id="mapFocus" hidden aria-label="Clear map highlight"></button>
     <div id="toast" hidden></div>
     <article hidden>
-      <div id="switcher" aria-label="Route choices"></div>
-      <nav class="routePager" aria-label="Route sets" hidden>
-        <button type="button" class="earlier" aria-label="Previous routes">
-          ← Back
+      <div id="mobileRouteHead">
+        <div><b id="routeOrigin"></b><span id="routeTarget"></span></div>
+        <button id="mobileLibrary" aria-haspopup="dialog">Saved</button>
+        <button id="mobileProfile" aria-label="Profile and settings" aria-haspopup="dialog">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 6 0 0 1 16 0v1"/>
+          </svg>
         </button>
-        <span aria-live="polite"></span>
-        <button type="button" class="more">Show more routes →</button>
-      </nav>
-      <div class="heading">
-        <b id="summary"></b><button id="play">▶　3D preview</button>
       </div>
+      <div id="switcher" role="group" aria-label="Route choices"></div>
+      <div id="routeChecks">
+        <button id="accessNote" type="button" aria-haspopup="dialog"></button>
+        <button id="avoidSegment" type="button">Avoid section</button>
+      </div>
+      <div id="sessionFit" hidden></div>
+      <button id="attachSession" class="ds-primary" hidden>Use for session</button>
+      <div id="attachmentStatus" role="status"></div>
       <div id="actions">
         <button id="gpx">↓ GPX</button><button id="saveRoute">☆ Save</button
         ><button id="compareMobile">Compare</button>
@@ -280,6 +989,20 @@
         <button id="training">Climbs &amp; Garmin</button
         ><button id="reviewRun">Review run</button>
       </div>
+      <button type="button" id="askRoute" class="coachEntry"></button>
+          <div id="paceBasis"></div>
+      <nav class="routePager" aria-label="Route sets" hidden>
+        <button type="button" class="earlier" aria-label="Previous routes">
+          ← Back
+        </button>
+        <span aria-live="polite"></span>
+        <button type="button" class="more">Show more routes →</button>
+      </nav>
+      <div class="heading">
+        <b id="summary"></b><button id="play">▶　3D preview</button>
+      </div>
+      <div id="trade" aria-live="polite"></div>
+      <div id="routeNotice" role="status"></div>
       <div id="insights">
         <button id="mobileRules">Adjust route</button
         ><button id="quality">Surface &amp; roads</button>
@@ -292,11 +1015,14 @@
         <summary id="raceHeadline"></summary>
         <div id="raceNote"></div>
       </details>
-      <div id="trade" aria-live="polite"></div>
-      <div id="profile">
+      <button
+        id="profile"
+        type="button"
+        aria-label="Inspect the elevation profile at the midpoint. Use arrow keys or click to inspect another point."
+      >
         <svg id="plot" viewBox="0 0 600 78" preserveAspectRatio="none"></svg>
-        <div id="cursor" hidden></div>
-      </div>
+        <span id="cursor" hidden></span>
+      </button>
       <div id="axis"></div>
       <div id="detail"></div>
       <button id="climb" title="Start preview at this climb" hidden></button>
@@ -381,11 +1107,11 @@
         stairs. Check crossings, park hours and access before running.
       </p>
       <p>
-        Optional usage counters and post-run notes stay in this browser. You can
-        clear them under My runs. Searches go to IGN. Paris, Meudon,
+        Optional usage counters stay in this browser. Post-run notes stay here unless you enable private journal sync in Devices. You can
+        manage these in Profile and the run journal. Searches go to IGN. Paris, Meudon,
         Saint-Cloud, Montmorency and Fontainebleau use local routing. Elsewhere
         IGN receives route coordinates and terrain requests. Race GPX files are
-        analysed in your browser. Outside detailed coverage, waypoint
+        analysed in your browser. Optional private route sync shares saved tracks, workout links and attached race profiles through your Mac. Outside detailed coverage, waypoint
         coordinates are sent to IGN for routing. Road and path categories
         outside detailed coverage describe mapped way types. Actual paving may
         vary. Map tiles come from OpenFreeMap. Run view also requests IGN aerial
@@ -408,10 +1134,18 @@
       </p>
     </dialog>
     <dialog id="sheet" aria-labelledby="sheetTitle">
-      <button id="dismiss" aria-label="Close">×</button>
-      <h2 id="sheetTitle"></h2>
+      <div class="sheetHeading">
+        <h2 id="sheetTitle" tabindex="-1"></h2>
+        <button id="dismiss" aria-label="Close">×</button>
+      </div>
       <div id="content"></div>
     </dialog>
-    <script type="module" src="app.js?v=0cccdf232244"></script>
+    <dialog id="startupError" aria-labelledby="startupTitle">
+      <h2 id="startupTitle">Dénivelé couldn’t start</h2>
+      <p>Check your connection and WebGL support, then reload. Your saved loops can still be opened without the map.</p>
+      <a href="offline.html">Open saved loops</a>
+      <button type="button" class="ds-primary">Reload</button>
+    </dialog>
+    <script type="module" src="app.js?v=f7e2ee44ba06"></script>
   </body>
 </html>

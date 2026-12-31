@@ -1,0 +1,234 @@
+:root {
+  color: #172832;
+  background: #f8f6f1;
+  font:
+    100%/1.5 system-ui,
+    sans-serif;
+}
+body {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 2rem;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-bottom: 1px solid #d5dad6;
+  padding-bottom: 0.75rem;
+}
+header img {
+  border-radius: 0.65rem;
+}
+header a {
+  margin-inline-start: auto;
+  color: inherit;
+}
+h1,
+h2 {
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+h1 {
+  margin-bottom: 0.4rem;
+}
+ul {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+button {
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #aeb9b1;
+  border-radius: 0.5rem;
+  background: white;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+li button {
+  width: 100%;
+  text-align: start;
+}
+li button[aria-pressed="true"],
+#offlineGpx {
+  border-color: #172832;
+  background: #172832;
+  color: white;
+}
+figure {
+  margin: 0 0 1rem;
+}
+figcaption {
+  margin-bottom: 0.25rem;
+}
+#offlineRange {
+  font-variant-numeric: tabular-nums;
+}
+svg {
+  display: block;
+  width: 100%;
+  border-radius: 0.65rem;
+  background: #e9eee8;
+}
+svg polyline {
+  fill: none;
+  stroke: #b03714;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+svg circle {
+  fill: #172832;
+  stroke: white;
+  stroke-width: 2;
+}
+#offlineMap {
+  width: 100%;
+  display: block;
+}
+#areaPanel label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+}
+#areaPanel :is(input, select) {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  font: inherit;
+}
+.guide {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  margin: 12px 0 20px;
+  border: 1px solid #aeb9b1;
+  border-radius: 12px;
+}
+.guide strong {
+  font-size: 1.4rem;
+}
+.guide :empty {
+  display: none;
+}
+.guide button {
+  background: #213bd2;
+  color: white;
+  min-height: 48px;
+}
+.guide small {
+  line-height: 1.45;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    color: #ebf0fa;
+    background: #13161e;
+  }
+  a {
+    color: #b6c8ff;
+  }
+  button {
+    background: #222836;
+  }
+  li button[aria-pressed="true"],
+  #offlineGpx {
+    background: #dde6ff;
+    color: #15203b;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}
+body {
+  padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+}
+#offlineBack {
+  border: none;
+  background: transparent;
+  padding-inline: 0;
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  min-height: 44px;
+}
+#offlineBack::before {
+  content: "← ";
+}
+#offlineName {
+  margin: 0.3rem 0;
+  letter-spacing: -0.035em;
+}
+#offlineSummary {
+  margin: 0 0 1rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+#offlineChecks {
+  margin: 0.75rem 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+#offlineChecks[data-caution="true"] {
+  border-left: 3px solid #b9340e;
+  padding: 0.55rem 0.75rem;
+  background: #ffebe3;
+  color: #752208;
+}
+.guide[data-status="on"],
+.guide[data-status="off"],
+.guide[data-status="waiting"] {
+  position: sticky;
+  top: env(safe-area-inset-top, 0);
+  z-index: 1;
+  background: #fff;
+  color: #172832;
+  box-shadow: 0 4px 14px #0001;
+}
+.guide[data-status="on"] small,
+.guide[data-status="off"] small {
+  display: none;
+}
+.guide[data-status="off"] {
+  border-color: #b9340e;
+  color: #8d290c;
+}
+#gpsCompletion {
+  width: 100%;
+  height: 7px;
+  accent-color: #213bd2;
+}
+#gpsProgress {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.95rem;
+}
+#matchedPoint {
+  fill: #213bd2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    background: #13161e;
+    color-scheme: dark;
+  }
+  .guide:is([data-status="on"], [data-status="off"], [data-status="waiting"]) {
+    color: #ebf0fa;
+    background: #222836;
+  }
+  #offlineChecks[data-caution="true"],
+  .guide[data-status="off"] #gpsCue {
+    color: #ffbea9;
+    background: #381e18;
+  }
+}
+@media (max-height: 500px) {
+  #guidePanel.guide { position: static; }
+}
+#offlineWeek {padding:14px;background:white;border-radius:10px;margin-bottom:20px;overflow-wrap:anywhere}
+#offlineWeek summary {font-weight:650;cursor:pointer}
+#offlineWeek ol {list-style:none;padding:0;margin:0}
+#offlineWeek li {padding:10px 0;border-top:1px solid #dedfe1}
+#offlineWeek small {display:block;margin:10px 0}
