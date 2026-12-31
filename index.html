@@ -14,7 +14,7 @@
     <link rel="apple-touch-icon" href="icon-192.png" />
     <script type="module" src="offline.js"></script>
     <link rel="stylesheet" href="map.css" />
-    <link rel="stylesheet" href="theme.css?v=394e6c27c8dc" />
+    <link rel="stylesheet" href="theme.css?v=ae742dd74bd7" />
     <script defer src="map.js"></script>
   </head>
   <body data-view="home">
@@ -53,6 +53,15 @@
           ><button id="logRun">+ Log activity</button>
         </div>
         <section id="seasonPage" aria-labelledby="seasonTitle" hidden></section>
+        <section id="publicCoach" hidden aria-labelledby="publicCoachTitle">
+          <h1 id="publicCoachTitle" data-i18n>AI Coach</h1>
+          <p data-i18n>Review your week, adjust your next run or prepare for a race. Your conversations and training history stay in the private app.</p>
+          <div class="coachMac">
+            <a class="ds-primary" href="http://127.0.0.1:8798/?view=chat" target="_blank" rel="noopener noreferrer" data-i18n>Open Coach on this Mac ↗</a>
+            <p data-i18n>For first-time access, open Dénivelé Private in Spotlight.</p>
+          </div>
+          <p data-i18n>On your phone, open the paired Dénivelé app and tap Coach. To pair a phone, choose Devices → Pair phone on your Mac.</p>
+        </section>
         <section id="coachAccess" hidden aria-labelledby="coachAccessTitle">
           <h1 id="coachAccessTitle">Coach</h1>
           <p id="coachAccessHelp"></p>
@@ -73,12 +82,12 @@
           <div id="paceTools">
             <button id="paceClose"></button>
             <strong id="paceHistory"></strong>
-            <button id="paceToday" class="ds-secondary"></button>
+            <button id="historyNew"></button>
             <div id="chatControls">
               <input id="chatSearch" type="search" autocomplete="off" maxlength="160" hidden />
-              <select id="chatThreads"></select
+              <fieldset id="chatThreads"></fieldset
               ><button id="deleteChat" class="ds-secondary"></button>
-              <label><input id="keepChat" type="checkbox" autocomplete="off" /><span></span></label>
+              <label id="chatRetention"><input id="keepChat" type="checkbox" autocomplete="off" /><span></span></label>
               <small role="status" id="chatNotice"></small>
             </div>
             <details id="chatTrend">
@@ -105,6 +114,10 @@
               </div>
               <small id="chatCoursePreview" role="status"></small>
             </details>
+            <button id="messageOptions"></button>
+            <button id="weekPrompt"></button>
+            <div id="moreChatPrompts"></div>
+            <button type="button" id="paceInterview" role="switch" aria-checked="false" hidden></button>
             <details id="paceSharing">
               <summary></summary>
               <label id="chatShare"><input id="chatFollow" type="checkbox" checked autocomplete="off" /><span></span></label>
@@ -127,9 +140,10 @@
                 <small></small>
               </label>
             </details>
+            <button id="chatSettings"></button>
             <details id="athleteMemory"></details>
             <details id="coachMemory">
-              <summary data-i18n>Coach memory</summary>
+              <summary data-i18n>Coaching style and notes</summary>
               <label for="coachNote" data-i18n>Preferences and goals</label>
               <textarea rows="2" maxlength="400" id="coachNote" autocomplete="off"></textarea>
               <label
@@ -166,7 +180,7 @@
             <summary>Coach</summary>
             <div id="chatPrompts"></div>
             <button id="paceConsent" aria-controls="paceTools"></button>
-            <button type="button" id="paceInterview" role="switch" aria-checked="false" hidden></button>
+
             <form id="paceForm">
               <button type="button" id="paceAdd" aria-controls="paceTools">+</button>
               <textarea id="coachQuestion" rows="1" maxlength="600" required autocomplete="off"></textarea>
@@ -951,7 +965,7 @@
           <path d="M9 5h8a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 1 0 0 7h8" /></svg
         >Explore
       </button>
-      <button id="coachNav" data-view="chat" hidden>
+      <button id="coachNav" data-view="chat">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H20V17H11L5 21V17H4ZM8 9H16M8 12H13"/></svg>
         Coach
       </button>
@@ -1160,6 +1174,6 @@
       <a href="offline.html">Open saved loops</a>
       <button type="button" class="ds-primary">Reload</button>
     </dialog>
-    <script type="module" src="app.js?v=b6db44fb4eb7"></script>
+    <script type="module" src="app.js?v=e88d4abc1365"></script>
   </body>
 </html>
