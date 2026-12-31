@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#172832" />
+    <meta name="theme-color" content="#fcfcff" />
+    <meta name="referrer" content="no-referrer" />
     <meta
       name="description"
       content="Find running loops in France by distance, climb and surface. Compare elevation profiles and follow each route in 3D."
@@ -13,8 +14,8 @@
     <link rel="apple-touch-icon" href="icon-192.png" />
     <script type="module" src="offline.js"></script>
     <link rel="stylesheet" href="map.css" />
-    <link rel="stylesheet" href="theme.css?v=7876e909ee7a" />
-    <script src="map.js"></script>
+    <link rel="stylesheet" href="theme.css?v=394e6c27c8dc" />
+    <script defer src="map.js"></script>
   </head>
   <body data-view="home">
     <main id="map"></main>
@@ -55,7 +56,11 @@
         <section id="coachAccess" hidden aria-labelledby="coachAccessTitle">
           <h1 id="coachAccessTitle">Coach</h1>
           <p id="coachAccessHelp"></p>
-          <code>~/.config/denivele/Denivele.webloc</code>
+          <details>
+            <summary></summary>
+            <p></p>
+            <code>~/.config/denivele/Denivele.webloc</code>
+          </details>
           <p id="coachAccessRemember"></p>
           <button type="button" class="ds-primary"></button>
         </section>
@@ -144,6 +149,12 @@
           <div id="paceFeed">
             <button type="button" id="backProgress" hidden>‹ <span data-i18n>Progress</span></button>
             <div id="paceWelcome"></div>
+            <details id="coachTrust" hidden>
+              <summary></summary>
+              <p></p>
+              <button type="button" class="ds-secondary"></button>
+              <small role="status"></small>
+            </details>
             <div id="chatLog"></div>
             <div id="pacePending" hidden></div>
             <div role="status" id="paceStatus"></div>
@@ -264,15 +275,14 @@
                 </section>
               </div>
               <section id="coachBrief" hidden>
-                <h3 data-i18n>Coach briefing</h3>
-                <p></p>
-                <small></small>
-                <div id="dayIntent"></div>
-                <div id="dailyInsights" hidden></div>
                 <details>
-                  <summary data-i18n>Weekly review</summary>
+                  <summary data-i18n>Session options &amp; weekly review</summary>
+                  <p></p>
+                  <small></small>
+                  <div id="dayIntent"></div>
                   <div id="coachWeek"></div>
                 </details>
+                <div id="dailyInsights" hidden></div>
               </section>
               <section id="lastDebrief" hidden></section>
               <section id="firstSteps" hidden></section>
@@ -539,8 +549,8 @@
               </button>
             </div>
           </div>
-          <button type="button" id="askRace" class="coachEntry"></button>
           <section id="raceDashboard" hidden></section>
+          <button type="button" id="askRace" class="coachEntry"></button>
           <section id="coaching" hidden></section>
           <div class="insightRaceGrid">
             <div class="homeBox insightCard">
@@ -646,7 +656,8 @@
           </div>
           <div class="syncBox" id="phoneReminders" hidden>
             <h3>Background training reminders</h3>
-            <p>One generic notification at 08:00 Paris time on days in your synced calendar, even with the app closed. Your Mac must be awake and online. Your browser’s push service delivers the reminder. Turn off the separate in-app training reminder to avoid duplicates.</p>
+            <p>One generic reminder on each synced training day, even with the app closed. Your Mac must be awake and online during the selected hour. Your browser’s push service delivers the reminder. Turn off in-app training reminders to avoid duplicates.</p>
+            <label id="pushHourField" hidden><span data-i18n>Reminder hour · Paris time</span><select id="pushHour" autocomplete="off"></select></label>
             <p id="pushState" role="status"></p>
             <button type="button" class="ds-secondary" id="pushToggle" disabled>Enable background reminders</button>
             <label id="analysisAlert" hidden><input type="checkbox" autocomplete="off"> <span data-i18n>Also notify me when a new Coach review is ready</span></label>
@@ -951,6 +962,9 @@
     </nav>
 
     <button id="library" hidden>Saved routes</button>
+    <button id="mapSheet" type="button" aria-controls="planner routeDetails" aria-expanded="true">
+      <span data-i18n>Full map</span><span data-i18n>Show planner</span><span data-i18n>Show route</span>
+    </button>
     <div id="tools">
       <button id="dim">3D</button
       ><button id="fit" title="Fit route" aria-label="Fit route">⛶</button
@@ -959,7 +973,7 @@
     </div>
     <button id="mapFocus" hidden aria-label="Clear map highlight"></button>
     <div id="toast" hidden></div>
-    <article hidden>
+    <article id="routeDetails" hidden>
       <div id="mobileRouteHead">
         <div><b id="routeOrigin"></b><span id="routeTarget"></span></div>
         <button id="mobileLibrary" aria-haspopup="dialog">Saved</button>
@@ -1146,6 +1160,6 @@
       <a href="offline.html">Open saved loops</a>
       <button type="button" class="ds-primary">Reload</button>
     </dialog>
-    <script type="module" src="app.js?v=f7e2ee44ba06"></script>
+    <script type="module" src="app.js?v=b6db44fb4eb7"></script>
   </body>
 </html>

@@ -1,4 +1,4 @@
-const release = {"version":"270262b0fca7","assets":{"offline.html":"sha256-Tj2LWaQtzJiUdDCKSH/1rX4n0oBkqw6lhvIacVaY/P8=","offline.css":"sha256-axSmiIHc96Z8daDn4PymK9YPMyhpdSKKHJh/vbGdB+s=","access-data.js":"sha256-Sf0mUs7KAxQlwNYCNztuWHobbid1lJ4WwUditrvzqcI=","manifest.webmanifest":"sha256-OxbonHmtUdmsYbQWk7xB5/I74TyI060kVKzZle2wIXQ=","icon-192.png":"sha256-/sEtmDL4aU736dtM3d+KZeOnq2rQ2UOn5ERPaQWRvP0=","icon-512.png":"sha256-z3W8zf4V/upvd1MK7mpBkSCMTDbWiGVYkXGLhzf96OQ=","offline.js":"sha256-3fTM7An0xUqzc9t+00OFUMhH7PGsobszcQfhZZdTC34="}};
+const release = {"version":"a2bb565cb8fb","assets":{"offline.html":"sha256-Tj2LWaQtzJiUdDCKSH/1rX4n0oBkqw6lhvIacVaY/P8=","offline.css":"sha256-axSmiIHc96Z8daDn4PymK9YPMyhpdSKKHJh/vbGdB+s=","access-data.js":"sha256-Sf0mUs7KAxQlwNYCNztuWHobbid1lJ4WwUditrvzqcI=","manifest.webmanifest":"sha256-OxbonHmtUdmsYbQWk7xB5/I74TyI060kVKzZle2wIXQ=","icon-192.png":"sha256-/sEtmDL4aU736dtM3d+KZeOnq2rQ2UOn5ERPaQWRvP0=","icon-512.png":"sha256-z3W8zf4V/upvd1MK7mpBkSCMTDbWiGVYkXGLhzf96OQ=","offline.js":"sha256-iRP60Xqlr9w1Bc4bVOCbKirJcR9xQn9MbDJSPgrZ5DA="}};
 const developmentFiles = [
   "offline.html",
   "offline.css",
